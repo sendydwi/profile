@@ -1,0 +1,455 @@
+/* ============================================================
+   Tile — single-screen warm dashboard profile
+   Ported from the Claude Design "Bento.html" prototype.
+   Derived surface colors are computed in JS (see lib/palettes.ts)
+   and applied as CSS custom properties on :root.
+   ============================================================ */
+:root {
+  --accent: #5f76a0;
+  --ink: #34383f;
+  --bg: #d5d9e0;
+  --tile: rgb(225, 228, 233);
+  --tile-2: rgb(233, 236, 240);
+  --ink-soft: rgb(75, 80, 88);
+  --muted: rgb(133, 138, 145);
+  --line: rgba(52, 56, 63, 0.12);
+  /* All three roles map to Atkinson Hyperlegible for dyslexia-friendly
+     readability; the role names are kept so the rest of the stylesheet is
+     unchanged (display vs. body vs. label differ by size/spacing, not family). */
+  --serif: var(--font-readable), system-ui, sans-serif;
+  --sans: var(--font-readable), system-ui, sans-serif;
+  --mono: var(--font-readable), ui-monospace, monospace;
+  --r: 22px;
+  --gap: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  padding: 0;
+}
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  /* Slight tracking + generous line-height aid dyslexic reading. */
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: radial-gradient(
+        120% 120% at 0% 0%,
+        color-mix(in srgb, var(--accent) 10%, var(--bg)),
+        transparent 45%
+      ),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+.stage {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 44px);
+}
+
+/* grid */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(120px, auto);
+  gap: var(--gap);
+}
+.tile {
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: clamp(18px, 2vw, 26px);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease),
+    background 0.3s;
+  opacity: 0;
+  transform: translateY(16px);
+}
+.tile.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Small "mini" tiles (Location, Clock, Currently, Now playing): all three lines
+   (label, value, sub) stack tightly from the top with even spacing, instead of
+   bottom-pinned or centered. */
+.tile.mini .clock__time,
+.tile.mini .now__title,
+.tile.mini .stat__big {
+  margin-top: 10px;
+}
+.tile.mini .clock__sub,
+.tile.mini .now__meta,
+.tile.mini .stat__lbl {
+  margin-top: 4px;
+}
+.tile-anim-off .tile {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -26px rgba(42, 36, 32, 0.5);
+}
+.tile__k {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tile__k .ic {
+  width: 14px;
+  height: 14px;
+  stroke: var(--accent);
+  fill: none;
+  stroke-width: 1.8;
+}
+.spacer {
+  flex: 1;
+  min-height: 8px;
+}
+
+/* spans */
+.c2 {
+  grid-column: span 2;
+}
+.c3 {
+  grid-column: span 3;
+}
+.c4 {
+  grid-column: span 4;
+}
+.r2 {
+  grid-row: span 2;
+}
+
+/* intro */
+.intro {
+  background: color-mix(in srgb, var(--accent) 20%, var(--tile));
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+}
+.intro .tile__k {
+  color: var(--muted);
+}
+.intro .tile__k .ic {
+  stroke: var(--accent);
+}
+.intro__name {
+  font-family: var(--serif);
+  font-size: clamp(34px, 5.5vw, 64px);
+  line-height: 0.92;
+  margin: 8px 0 0;
+  color: var(--ink);
+}
+.intro__role {
+  font-size: clamp(15px, 1.5vw, 18px);
+  color: var(--ink-soft);
+  margin-top: 10px;
+  max-width: 34ch;
+}
+.intro::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: 50%;
+}
+
+/* photo */
+.photo {
+  padding: 0;
+  /* The r2 span only resolves to a tall box when sibling rows are tall.
+     Pin a minimum height so the photo reads as a portrait rectangle even
+     when neighbouring tiles are short. */
+  min-height: 360px;
+}
+.photo .photo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo__placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-direction: column;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--tile-2);
+}
+
+/* clock */
+.clock__time {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.1;
+  margin-top: auto;
+}
+.clock__sub {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  letter-spacing: 0.06em;
+}
+
+/* now */
+.now__title {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.1;
+  margin-top: auto;
+}
+.now__meta {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+.eq {
+  display: inline-flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 16px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.eq span {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: eq 1s var(--ease) infinite;
+}
+.eq span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+.eq span:nth-child(2) {
+  height: 14px;
+  animation-delay: 0.2s;
+}
+.eq span:nth-child(3) {
+  height: 9px;
+  animation-delay: 0.4s;
+}
+.eq span:nth-child(4) {
+  height: 12px;
+  animation-delay: 0.1s;
+}
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.tile-anim-off .eq span {
+  animation: none;
+}
+
+/* work */
+.work {
+  padding: 0;
+  cursor: pointer;
+}
+.work .work__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  object-fit: cover;
+}
+.work__placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--tile-2);
+}
+.work__cap {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: color-mix(in srgb, var(--tile) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 9px 14px;
+}
+.work__cap b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+}
+.work__cap span {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* links */
+.links {
+  gap: 10px;
+}
+.links__row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.links__row a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tile-2);
+  transition: background 0.25s, color 0.25s, transform 0.25s var(--ease);
+}
+.links__row a:hover {
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateX(3px);
+}
+.links__row a .ar {
+  transition: transform 0.3s var(--ease);
+}
+.links__row a:hover .ar {
+  transform: translate(3px, -3px);
+}
+
+/* about */
+.about p {
+  font-size: clamp(15px, 1.5vw, 17px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 10px 0 0;
+  text-wrap: pretty;
+}
+.about .lead {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+/* stat */
+.stat__big {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.1;
+  margin-top: auto;
+  color: var(--accent);
+}
+.stat__lbl {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+/* footer line */
+.footline {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* theme switcher tile (replaces the host-only Tweaks panel) */
+.theme__swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+.theme__swatch {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  transition: transform 0.15s var(--ease);
+}
+.theme__swatch:hover {
+  transform: translateY(-2px);
+}
+.theme__swatch[data-on="1"] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+@media (max-width: 880px) {
+  .tile-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .c3,
+  .c4 {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 520px) {
+  .tile-grid {
+    grid-template-columns: 1fr;
+  }
+  .c2,
+  .c3,
+  .c4 {
+    grid-column: span 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    opacity: 1;
+    transform: none;
+  }
+}
