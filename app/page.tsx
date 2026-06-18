@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { Clock } from "@/components/Clock";
 import { Stage } from "@/components/Stage";
@@ -34,10 +35,14 @@ export default function Home() {
 
         {/* photo */}
         <div className="tile photo c2 r2">
-          <div className="photo__placeholder">
-            <Icon name="user" />
-            Your photo
-          </div>
+          <Image
+            className="photo__img"
+            src="/img/profile.png"
+            alt="L Sendy Dwi A"
+            fill
+            sizes="(max-width: 880px) 100vw, 560px"
+            priority
+          />
         </div>
 
         {/* location */}
